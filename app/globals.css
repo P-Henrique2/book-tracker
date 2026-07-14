@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: toggled by adding/removing `.dark` on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Surfaces */
+  --color-bg: #f7f5f0; /* warm paper */
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-border: #dcd8cc;
+
+  /* Text */
+  --color-ink: #1a1d23;
+  --color-ink-muted: #5c5a52;
+
+  /* Brand */
+  --color-primary: #2b5d5e; /* spine green */
+  --color-primary-hover: #234a4b;
+  --color-accent: #b8862e; /* brass gold — ratings, stars */
+  --color-accent-hover: #9c711f;
+
+  /* Status tabs (the "spine" signature element) */
+  --color-status-want: #7a6ba8; /* violet */
+  --color-status-reading: #c97a3d; /* amber */
+  --color-status-read: #2b5d5e; /* spine green */
+
+  --color-danger: #b23b3b;
+  --color-danger-hover: #93302f;
+}
+
+.dark {
+  --color-bg: #14171c; /* ink navy */
+  --color-surface: #1c2028;
+  --color-surface-raised: #232833;
+  --color-border: #2a2f38;
+
+  --color-ink: #e8e6e0;
+  --color-ink-muted: #9a9890;
+
+  --color-primary: #4f9a94;
+  --color-primary-hover: #6bb2ac;
+  --color-accent: #d8a94f;
+  --color-accent-hover: #e6ba66;
+
+  --color-status-want: #a396d4;
+  --color-status-reading: #e0995e;
+  --color-status-read: #4f9a94;
+
+  --color-danger: #d9635f;
+  --color-danger-hover: #e58884;
+}
+
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-border: var(--color-border);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-status-want: var(--color-status-want);
+  --color-status-reading: var(--color-status-reading);
+  --color-status-read: var(--color-status-read);
+  --color-danger: var(--color-danger);
+  --color-danger-hover: var(--color-danger-hover);
+
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-plex-mono);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+}
+
+/* Visible keyboard focus everywhere, never removed — mouse users don't see
+   it because :focus-visible only fires for keyboard/programmatic focus. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+button:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

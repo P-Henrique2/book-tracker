@@ -1,0 +1,121 @@
+// Run `npx prisma migrate dev` locally to generate the client + first migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Auth.js required models (Prisma adapter shape)
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// App models
+
+model User {
+  id            String    @id @default(cuid())
+  username      String    @unique
+  email         String    @unique
+  emailVerified DateTime?
+  passwordHash  String? // null for OAuth-only accounts
+  name          String?
+  avatarUrl     String?
+  bio           String?
+  createdAt     DateTime  @default(now())
+
+  accounts    Account[]
+  sessions    Session[]
+  bookEntries BookEntry[]
+
+  @@index([username])
+}
+
+model Book {
+  id          String   @id @default(cuid())
+  externalId  String? // ID from Google Books / Open Library, null if manually entered
+  source      String // "google" | "openlibrary" | "manual"
+  title       String
+  author      String
+  coverUrl    String?
+  pageCount   Int?
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  bookEntries BookEntry[]
+
+  @@unique([externalId, source])
+  @@index([title])
+}
+
+enum ReadStatus {
+  WANT_TO_READ
+  CURRENTLY_READING
+  READ
+}
+
+model BookEntry {
+  id         String     @id @default(cuid())
+  userId     String
+  bookId     String
+  status     ReadStatus @default(WANT_TO_READ)
+  isPublic   Boolean    @default(false)
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book   Book    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  review Review?
+
+  @@unique([userId, bookId])
+  @@index([userId, status])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  bookEntryId String   @unique
+  rating      Int // 1-5, validated at the application layer
+  text        String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bookEntry BookEntry @relation(fields: [bookEntryId], references: [id], onDelete: Cascade)
+}
